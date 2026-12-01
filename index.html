@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Quote Plaque</title>
+<meta name="description" content="A quote a day, hidden under a lawn of bacteria. Add phages to clear it.">
+<meta name="theme-color" content="#000b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c5a059' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2.7 15.8 4.9v4.4L12 11.5 8.2 9.3V4.9Z'/%3E%3Cpath d='M12 11.5v4.6'/%3E%3Cpath d='M8.7 16.1h6.6'/%3E%3Cpath d='M10.2 16.4 7.8 20.9M13.8 16.4l2.4 4.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --midnight: #000b18;
+    --gold: #c5a059;
+    --gold-soft: #e6cd92;
+    --bone: #e2e8f0;
+    --muted: #8d99ad;
+    --teal: #7cc6c0;
+    --serif: "Crimson Pro", Georgia, "Times New Roman", serif;
+    --bleed: 76px;
+    --side: 22px;
+    color-scheme: dark;
+  }
+  @media (max-width: 560px) { :root { --bleed: 34px; --side: 34px; } }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background:
+      radial-gradient(1100px 760px at 50% 38%, #10264a 0%, rgba(0, 11, 24, 0) 68%),
+      var(--midnight);
+    background-attachment: fixed;
+    color: var(--bone);
+    font-family: var(--serif);
+    font-weight: 400;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+
+  /* ---------- top bar ---------- */
+  .dq-top {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) 20px 16px;
+    pointer-events: none;
+  }
+  .dq-top > * { pointer-events: auto; }
+  .dq-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 18px;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .dq-home:hover { color: var(--bone); }
+  .dq-home svg { width: 18px; height: 18px; color: var(--gold); }
+  .dq-sound {
+    border: 0;
+    background: none;
+    padding: 6px 2px;
+    color: var(--muted);
+    font: inherit;
+    font-size: 17px;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.14em;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .dq-sound[aria-pressed="true"] { color: var(--gold); }
+
+  /* ---------- the page ---------- */
+  .dq {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 104px var(--side) 72px;
+  }
+  .dq-date {
+    position: relative;
+    z-index: 5;
+    margin: 0 0 calc(var(--bleed) + 18px);
+    color: var(--gold);
+    font-size: 17px;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+  .dq-plate { position: relative; width: min(660px, 100%); }
+  .dq-plate:not(.is-ready) .dq-fig { visibility: hidden; }
+  .dq-plate.is-covered { -webkit-user-select: none; user-select: none; }
+
+  .dq-fig { margin: 0; padding: 6px 2px; }
+  .dq-mark {
+    display: block;
+    height: 0.5em;
+    margin-bottom: 0.15em;
+    color: var(--gold);
+    font-size: 72px;
+    font-weight: 300;
+    line-height: 0.9;
+  }
+  .dq-quote {
+    margin: 0;
+    font-size: var(--qs, 30px);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.36;
+    letter-spacing: 0.002em;
+    text-wrap: pretty;
+    hanging-punctuation: first;
+  }
+  .dq-quote.is-poem { white-space: pre-line; line-height: 1.45; }
+  .dq-rule { width: 44px; height: 1px; margin: 30px 0 18px; background: var(--gold); opacity: 0.7; }
+  .dq-who {
+    margin: 0;
+    font-size: 21px;
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.1em;
+  }
+  .dq-src { margin: 4px 0 0; color: var(--muted); font-size: 18px; font-style: italic; line-height: 1.45; }
+  .dq-src a {
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.45);
+    transition: border-color 0.2s, color 0.2s;
+  }
+  .dq-src a:hover { color: var(--gold-soft); border-color: var(--gold-soft); }
+
+  .dq-cover, .dq-fx {
+    position: absolute;
+    left: calc(-1 * var(--bleed));
+    top: calc(-1 * var(--bleed));
+    width: calc(100% + 2 * var(--bleed));
+    height: calc(100% + 2 * var(--bleed));
+    display: block;
+  }
+  .dq-cover { z-index: 2; touch-action: pan-y; -webkit-touch-callout: none; cursor: none; }
+  .dq-cover.is-gone { pointer-events: none; cursor: auto; }
+  .dq-fx { z-index: 3; pointer-events: none; }
+
+  /* ---------- controls under the plate ---------- */
+  .dq-controls {
+    position: relative;
+    z-index: 5;
+    margin-top: calc(var(--bleed) + 22px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+  }
+  .dq-hint { margin: 0; max-width: 34ch; color: var(--muted); font-size: 18px; font-style: italic; line-height: 1.45; }
+  .dq-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 26px; }
+  .dq-btn {
+    border: 0;
+    border-bottom: 1px solid var(--gold);
+    background: none;
+    padding: 2px 0;
+    color: var(--gold);
+    font: inherit;
+    font-size: 19px;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .dq-btn:hover { color: var(--gold-soft); border-color: var(--gold-soft); }
+  .dq-read {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 16px;
+    font-style: italic;
+    font-variant-numeric: oldstyle-nums tabular-nums;
+    transition: opacity 0.4s;
+  }
+  .dq-read svg { width: 96px; height: 22px; overflow: visible; }
+  .dq-time {
+    margin: -4px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+    font-style: italic;
+    font-variant-numeric: oldstyle-nums tabular-nums;
+    opacity: 0.75;
+  }
+  .is-revealed .dq-read, .is-revealed .dq-time { display: none; }
+  .is-revealed .dq-hint { display: none; }
+  .dq-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* ---------- ?all review mode ---------- */
+  .dq-all { max-width: 700px; margin: 0 auto; padding: 104px 22px 80px; }
+  .dq-all h1 { margin: 0 0 40px; font-weight: 400; font-size: 40px; }
+  .dq-all article { padding: 40px 0; border-top: 1px solid rgba(197, 160, 89, 0.25); }
+  .dq-all .dq-quote { --qs: 24px; }
+</style>
+<noscript><style>.dq-fig { visibility: visible !important; } .dq-cover, .dq-fx, .dq-controls, .dq-sound { display: none !important; }</style></noscript>
+</head>
+<body>
+
+<header class="dq-top">
+  <a class="dq-home" href="https://curtishoffmann.com/">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.7 15.8 4.9v4.4L12 11.5 8.2 9.3V4.9Z"/><path d="M12 11.5v4.6"/><path d="M8.7 16.1h6.6"/><path d="M10.2 16.4 7.8 20.9M13.8 16.4l2.4 4.5"/></svg>
+    <span>Curtis Hoffmann</span>
+  </a>
+  <button type="button" class="dq-sound" aria-pressed="false">sound off</button>
+</header>
+
+<main class="dq" id="dq">
+  <p class="dq-date"></p>
+  <div class="dq-plate">
+    <figure class="dq-fig">
+      <span class="dq-mark" aria-hidden="true">&ldquo;</span>
+      <blockquote class="dq-quote"></blockquote>
+      <figcaption>
+        <div class="dq-rule"></div>
+        <p class="dq-who"></p>
+        <p class="dq-src"></p>
+      </figcaption>
+    </figure>
+    <canvas class="dq-cover" role="img" aria-label="Today's quote, hidden under a lawn of bacteria drawn in characters. Click or tap to add phages that clear it, or use the Reveal button."></canvas>
+    <canvas class="dq-fx" aria-hidden="true"></canvas>
+  </div>
+  <div class="dq-controls">
+    <p class="dq-hint">Click or tap the lawn to add a phage, or drag to streak several.</p>
+    <div class="dq-row">
+      <span class="dq-read" aria-hidden="true">
+        <span class="dq-read-text">0 plaques &middot; 0% cleared</span>
+        <svg viewBox="0 0 96 22" preserveAspectRatio="none"><polyline fill="none" stroke="#c5a059" stroke-width="1" stroke-linejoin="round" points="0,22 96,22"/></svg>
+      </span>
+      <button type="button" class="dq-btn">Reveal</button>
+    </div>
+    <p class="dq-time" aria-hidden="true">plate time 0 h 00 min</p>
+    <p class="dq-sr" aria-live="polite"></p>
+  </div>
+</main>
+
+<script>
+/* =====================================================================
+   QUOTES
+   Long quotes are trimmed excerpts (marked excerpt: true); "…" marks a cut.
+   To add a quote, copy one entry and edit it. Order here does not matter;
+   the daily order is a fixed shuffle so everyone sees the same quote on
+   the same day and all of them appear before any repeats.
+   ===================================================================== */
+const QUOTES = [
+  {
+    text: "Ebola, like all threats to humanity, is fueled by mistrust and distraction and division. When we build barriers amongst ourselves and we fight amongst ourselves, the virus thrives. … We’re all in this fight together. Ebola on one person’s doorstep could soon be on ours.",
+    who: "Pardis Sabeti", src: "TED, 2016", url: "https://www.youtube.com/watch?v=G8RxjxdUulE", excerpt: true,
+  },
+  {
+    text: "I’ve done nothing greater, nothing more rewarding, nothing more worthwhile, nothing that’s actually brought me more peace, more joy, more happiness, more content in my life than simply being a good husband, a good father, and what I strive to be every day of my life—a great daddy.",
+    who: "Frank Abagnale", src: "Google, 2017", url: "https://www.youtube.com/watch?v=vsMydMDi3rI",
+  },
+  {
+    text: "What happens is we develop something. We get really excited about it. … And sure enough, we never look at the negative side. … how would someone use this technology in a negative, self-serving way so that we build the block to that before we ever give it to the public to use it? We’d save a lot of problems.",
+    who: "Frank Abagnale", src: "Google, 2017", url: "https://www.youtube.com/watch?v=vsMydMDi3rI", excerpt: true,
+  },
+  {
+    text: "People talk about a fog of war, but there’s a fog of panic too, and during that panic you’re getting inaccurate information — you’re hearing rumors. If you wait till you know everything, it’s too late.",
+    who: "Warren Buffett", src: "The Wall Street Journal, 2018", url: "https://www.youtube.com/watch?v=k2VSSNECLTQ",
+  },
+  {
+    text: "That’s how you keep a huge outbreak from spreading and it shows what can happen when local people have the data in their hands; they can save lives. Now one of the challenges in polio, still, is marketing, but it might not be what you think. … We have a problem with marketing in the donor community.",
+    who: "Melinda Gates", src: "TEDxChange, 2015", url: "https://www.youtube.com/watch?v=GlUS6KE67Vs", excerpt: true,
+  },
+  {
+    text: "We know empirically that communities that have stronger social bonds do better in disaster. We know that in fact those strong social bonds are one of the strongest determinants of resilience within the community. I mean, it makes intuitive sense: neighbours know which neighbour needs help, which neighbour is vulnerable, which neighbour is weakest.",
+    who: "Rachel Kyte", src: "TEDxSendai, 2012", url: "https://www.youtube.com/watch?v=cWYcXhMhJF4",
+  },
+  {
+    text: "The illiterate of the 21st century will not be those who cannot read and write, but those who cannot learn, unlearn, and relearn.",
+    who: "Alvin Toffler",
+  },
+  {
+    text: "We need to stop thinking about technology as a solution to all of our problems, but think of it as a guide to what those problems actually are, so we can start thinking about them properly and start to address them.",
+    who: "James Bridle", src: "2018", url: "https://www.youtube.com/watch?v=v9EKV2nSU8w",
+  },
+  {
+    text: "I would ask you to consider a rule I learned as a physician: first, do no harm. Besides, life is not that short. Life is well and long enough for you to come to regret any activity or habit involving an exchange of long-term risk for short-term benefit. … Of course, when you encounter the opposite — the short-term risk exchanged for long-term benefit — consider hitting that button again and again and again.",
+    who: "Dr. Michael J. Burry", src: "UCLA Economics Commencement Speech, 2012", url: "https://www.youtube.com/watch?v=1CLhqjOzoyE", excerpt: true,
+  },
+  {
+    text: "When you put yourself in situations like this, you learn things. You learn about the power of hope. You learn that you have to believe things you haven’t seen if you really want to change the world. … I wasn’t actually going to make a difference if the ideas in my mind weren’t fueled by some conviction in my heart.",
+    who: "Bryan Stevenson", src: "“The Power of Mercy and Forgiveness,” Oprah’s SuperSoul Conversations", url: "https://open.spotify.com/episode/40nKm6TEhrOA2GrOs8GMx9", excerpt: true,
+  },
+  {
+    text: "This, too, shall pass. But that doesn’t mean you shouldn’t build things anyway. Just because something is going to break in the end doesn’t mean that it can’t have an effect that lasts into the future. … And even if they don’t last: try to make sure they leave something positive behind.",
+    who: "Tom Scott", src: "“This Video Has 21,861,539 Views,” 2020", url: "https://www.youtube.com/watch?v=BxV14h0kFs0", excerpt: true,
+  },
+  {
+    text: "If you take good people and good ideas and you match them with bad processes, the bad processes will win 9 out of 10 times. … we’ve got to work this in a manner that creates processes that return managerial integrity to the system.",
+    who: "General Jim Mattis", src: "“General Jim Mattis brings insight and clarity to the nature of war,” 2015", url: "https://www.youtube.com/watch?v=tKIJKQRb53o", excerpt: true,
+  },
+  {
+    text: "Our only confidence can be in God, or only wisdom obtained from Him. And He alone must be our protector and safeguard, temporally and spiritually, or we fall.",
+    who: "Joseph Smith",
+  },
+  {
+    text: "All human groups need one other thing, which is habits of cooperation — where I learn to take the interest of others as seriously as I do my own. If you lose those habits of cooperation, then society will eventually unravel. … it may be an infringement on my rights as an ‘I,’ but they are certainly not an infringement on our rights as ‘We.’",
+    who: "Rabbi Lord Jonathan Sacks", src: "The Wheatley Institution, 2020", url: "https://youtu.be/-WF5amk27XM", excerpt: true,
+  },
+  {
+    text: "Our culture does very poorly dealing with problems that evolve very slowly. … This is not a new problem, it’s a very old problem. It’s taken thirty years of evolution from people to finally realize it’s a problem, but you could have seen this if you looked carefully twenty years ago.",
+    who: "Steve Eisman", src: "“Steve Eisman on Economic Risk,” 2020", url: "https://youtu.be/-Spgt3Am-JY",
+  },
+  {
+    text: "[Hyper-competent people] are not selfish, and they are not greedy, and one of the great pleasures in their lives is to find people who have the capacity to also be hypercompetent, and to open doors for them as rapidly as they can possibly be opened. They delight in that. … The world is always desperately short of people who can think and speak. … End unnecessary suffering.",
+    who: "Jordan Peterson", src: "Harvard talk, 2018", url: "https://youtu.be/QUctQJ8H6u8", excerpt: true,
+  },
+  {
+    text: "If you pause for a minute and say, ‘I’m gonna start with yes and think about could this happen? Could this be possible?’ then it really changes the entire dialogue. … The culture that you create as an organization is going to flow through every decision that’s made. … the question is not if we can make it work but how do we make it work?",
+    who: "Jessica Mega, MD", src: "“Verily’s Commitment to Improving Global Health,” 2018", url: "https://www.youtube.com/watch?v=F4HGXRhfk9I", excerpt: true,
+  },
+  {
+    text: "Early on, when you’re working in a new area of science, you have to think about all the pitfalls and things that could lead you to believe that you had done something when you hadn’t, and, even worse, leading others to believe it. … Early on, we developed the notion of putting in watermarks in the DNA to absolutely make clear that the DNA was synthetic.",
+    who: "J. Craig Venter", src: "TED, 2010", url: "https://youtu.be/QHIocNOHd7A", excerpt: true,
+  },
+  {
+    text: "Problems worthy of attack prove their worth by fighting back.",
+    who: "Piet Hein", src: "Quoted introducing Bill Gates’ Shattuck Lecture, 2018", url: "https://www.facebook.com/watch/?v=10155849069743462",
+  },
+  {
+    text: "Falsehood flies, and truth comes limping after it, so that when men come to be undeceived, it is too late; the jest is over, and the tale hath had its effect … like a physician, who hath found out an infallible medicine, after the patient is dead.",
+    who: "Jonathan Swift", src: "Quoted by Tom Scott at the Royal Institution, 2019", url: "https://youtu.be/leX541Dr2rU", excerpt: true,
+  },
+  {
+    text: "If you are going to try to talk science to the world as an anonymous voice, or a corporation just saying words, it doesn’t really matter how well-cited your sources are or how groundbreaking your research is. You have to tell people about the human story that’s in it. That’s preferably your own. And to a certain extent, you have to be parasocial.",
+    who: "Tom Scott", src: "“There is No Algorithm for Truth,” Royal Institution, 2019", url: "https://youtu.be/leX541Dr2rU?t=2669",
+  },
+  {
+    text: "We chase the approval of strangers on our phones. … We don’t trust each other as much because we don’t take the time to know each other. … We want something better, and we want to be better.",
+    who: "Barack Obama", src: "Democratic National Convention, 2024", url: "https://www.youtube.com/watch?v=lwLmOI6r_XY", excerpt: true,
+  },
+  {
+    text: "Be you still, be you still, trembling heart;\nRemember the wisdom out of the old days:\nHim who trembles before the flame and the flood,\nAnd the winds that blow through the starry ways,\nLet the starry winds and the flame and the flood\nCover over and hide, for he has no part\nWith the lonely, majestical multitude.",
+    who: "W.B. Yeats", src: "Quoted by Richard Dawkins in The Genetic Book of the Dead, 2024", poem: true,
+  },
+  {
+    text: "Just 30,000 nucleotides of single-stranded RNA, neatly packaged as a coronavirus, brought the world to its knees socially, economically, ethically, and morally during the COVID-19 pandemic.",
+    who: "Felicia Goodrum, Anice C. Lowen, Seema Lakdawala, et al.", src: "“Virology under the Microscope—a Call for Rational Discourse,” Journal of Virology, 2023", url: "https://doi.org/10.1128/jvi.00089-23",
+  },
+  {
+    text: "‘Mother Nature is an old lady with some very bad habits,’ she tells me. ‘And a very thrifty housekeeper. When she has an ingredient that she is not immediately using, she doesn’t throw it away. She stashes it in her cupboard.’",
+    who: "Sarah Hrdy", src: "Quoted in BBC Future, “Dad brains: How fatherhood rewires the male mind”", url: "https://www.bbc.com/future/article/20260417-fatherhood-how-the-male-brain-and-body-prepare-for-childcare",
+  },
+  {
+    text: "If I had written the greatest book, composed the greatest symphony, painted the most beautiful painting or carved the most exquisite figure, I could not have felt more the exalted creator than I did when they placed my child in my arms.",
+    who: "Dorothy Day", src: "On the birth of her daughter, Tamar Teresa, 1927",
+  },
+  {
+    text: "If you want to understand what a science is, you should look in the first instance not at its theories or its findings, and certainly not at what its apologists say about it; you should look at what the practitioners of it do.",
+    who: "Clifford Geertz", src: "1973, p. 5; quoted in T.L. Whitehead, 2005",
+  },
+  {
+    text: "Don’t lose hope. If you lose hope, you become apathetic and do nothing. … think about the actions you take each day. Because multiplied a million, a billion times, even small actions will make for great change.",
+    who: "Dr. Jane Goodall", src: "“Famous Last Words,” Netflix, 2025", url: "https://youtu.be/lfLKHY52ERc", excerpt: true,
+  },
+  {
+    text: "I will choose the unedited pulse of things every single time\nThe beauty of the almost,\nThe nearly-there,\nThe not quite,\n…\nBut I am,\nWe all are,\nUndoubtedly\nAlive.",
+    who: "Georgie Jonesy", src: "“I’m Not Impressed By Efficiency,” BBC Radio 4, 2026", url: "https://www.facebook.com/BBCRadio4/videos/i-want-all-of-it-the-muddled-the-messy-the-bits-ai-might-edit-out-spoken-word-po/1679809443884302/", excerpt: true, poem: true,
+  },
+];
+
+(() => {
+  /* ---------- pick today's quote ---------- */
+  function mulberry32(seed) {
+    return function () {
+      seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const ORDER = QUOTES.map((_, i) => i);
+  { const rnd = mulberry32(2026); for (let i = ORDER.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [ORDER[i], ORDER[j]] = [ORDER[j], ORDER[i]]; } }
+
+  const params = new URLSearchParams(location.search);
+  const today = new Date();
+  const dayNumber = Math.floor(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / 86400000);
+  let qIndex = ORDER[dayNumber % ORDER.length];
+  const forced = parseInt(params.get("q"), 10);              // ?q=5 previews quote 5 (list order)
+  if (forced >= 1 && forced <= QUOTES.length) qIndex = forced - 1;
+
+  const wordsOf = (q) => q.text.split(/\s+/).length;
+  function sizeFor(q) {
+    const w = wordsOf(q);
+    if (q.poem) return "clamp(21px, 2.9vw, 28px)";
+    if (w < 28) return "clamp(28px, 4.6vw, 44px)";
+    if (w < 55) return "clamp(24px, 3.4vw, 34px)";
+    return "clamp(21px, 2.8vw, 29px)";
+  }
+
+  function fillFigure(fig, q) {
+    const quote = fig.querySelector(".dq-quote");
+    quote.textContent = q.text;
+    quote.classList.toggle("is-poem", !!q.poem);
+    fig.style.setProperty("--qs", sizeFor(q));
+    fig.querySelector(".dq-who").textContent = q.who;
+    // Only a "Source" link is shown; the src field is kept in the data for reference.
+    const src = fig.querySelector(".dq-src");
+    src.textContent = "";
+    if (q.url) {
+      const a = document.createElement("a");
+      a.href = q.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = "Source";
+      src.append(a);
+    }
+    src.hidden = !q.url;
+  }
+
+  /* ---------- ?all: every quote, uncovered, for review ---------- */
+  if (params.has("all")) {
+    const main = document.getElementById("dq");
+    const tpl = main.querySelector(".dq-fig");
+    const wrap = document.createElement("section");
+    wrap.className = "dq-all";
+    wrap.innerHTML = "<h1>All quotes</h1>";
+    QUOTES.forEach((q) => {
+      const art = document.createElement("article");
+      const fig = tpl.cloneNode(true);
+      fig.querySelector(".dq-mark").remove();
+      fillFigure(fig, q);
+      fig.style.removeProperty("--qs");
+      art.append(fig);
+      wrap.append(art);
+    });
+    main.replaceWith(wrap);
+    document.querySelector(".dq-sound").remove();
+    return;
+  }
+
+  const q = QUOTES[qIndex];
+  const fig = document.querySelector(".dq-fig");
+  fillFigure(fig, q);
+  document.querySelector(".dq-date").textContent = today.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  document.title = `${q.who.split(",")[0]} · Daily Quote Plaque`;
+
+  /* =====================================================================
+     THE PLATE: a lawn of bacteria drawn in characters over the quote.
+     Phages infect cells; infected cells swell, burst and infect their
+     neighbors, clearing round plaques until the quote shows through.
+     ===================================================================== */
+  const CONFIG = {
+    latentMs: 130,
+    lyseMs: 360,
+    burstP: 0.62,
+    plaquesToClear: 9,           // plaque size scales so about this many phages clear a quote
+    streakSpacing: 28,
+    holdMs: 250,
+    revealWhenCleared: 0.5,
+    maxParticles: 240,
+    bucketMs: 150,
+    // One second of play stands for 20 minutes on the plate, so clearing a quote
+    // reads as a normal overnight incubation. Real plates are read at 18 to 22 h
+    // (Gallet et al. 2011), by which point the lawn is stationary and plaques stop.
+    plateMinPerSec: 20,
+    plateMaxHours: 22,
+  };
+  const LAWN = " .·:;=+*%#@";
+  const SWELL = ["o", "O", "Ø", "*"];
+  const DEBRIS = [".", "·", ",", "'"];
+  const FONT = '"Crimson Pro", Georgia, serif';
+
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  function hash(c, r) {
+    let h = (c * 374761393 + r * 668265263) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function valueNoise(x, y, seed) {
+    const xi = Math.floor(x), yi = Math.floor(y);
+    const u = x - xi, v = y - yi;
+    const su = u * u * (3 - 2 * u), sv = v * v * (3 - 2 * v);
+    const h = (a, b) => hash(a + seed * 131, b - seed * 71);
+    const t = h(xi, yi) * (1 - su) + h(xi + 1, yi) * su;
+    const b = h(xi, yi + 1) * (1 - su) + h(xi + 1, yi + 1) * su;
+    return t * (1 - sv) + b * sv;
+  }
+  const swapRemove = (arr, k) => { arr[k] = arr[arr.length - 1]; arr.pop(); };
+
+  const page = document.getElementById("dq");
+  const plate = document.querySelector(".dq-plate");
+  const cover = document.querySelector(".dq-cover");
+  const fx = document.querySelector(".dq-fx");
+  const btn = document.querySelector(".dq-btn");
+  const soundBtn = document.querySelector(".dq-sound");
+  const readText = document.querySelector(".dq-read-text");
+  const spark = document.querySelector(".dq-read polyline");
+  const timeText = document.querySelector(".dq-time");
+  const live = document.querySelector(".dq-sr");
+  const ctx = cover.getContext("2d");
+  const fctx = fx.getContext("2d");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  fig.inert = true;
+  plate.classList.add("is-covered");
+
+  let W = 0, H = 0, dpr = 1, cellW = 9, cellH = 16, cols = 0, rows = 0, N = 0, bleed = 56, plaqueR = 60;
+  let base, life, state, origin, infAt, burstAt, lyseAt, inLawn, onText, edgeA, noise, growAt;
+  let lawnCount = 1, textCount = 1, lysedCount = 0, textLysed = 0;
+  let revealed = false, dissolving = false, introduced = false, intro = null, inView = false;
+  let seeds = [], plaques = 0, plateStart = 0, clockTimer = 0;
+  const active = [], lysing = [], particles = [];
+  let demoTimer = 0, demoDone = false, interacted = false, ghost = null;
+  let pointer = null, finePointer = true, drawing = false, lastDrop = null, touchStart = null, holdTimer = 0;
+  let frameQueued = false, lastT = 0, nowT = 0;
+  let history = [], newInf = 0, lastBucket = 0, lastActivity = 0;
+  const colors = { agar: "#0a1a31", gold: "#c5a059", hot: "#f6e3b4", midnight: "#000b18" };
+
+  /* ---------- layout ---------- */
+  function build() {
+    const w = cover.clientWidth, h = cover.clientHeight;
+    if (!w || !h || (w === W && h === H && N)) return;
+    W = w;
+    H = h;
+    bleed = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--bleed")) || 56;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    for (const cv of [cover, fx]) {
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+    }
+    const fs = W < 560 ? 14 : 16;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = `${fs}px ${FONT}`;
+    cellW = Math.round(fs * 0.58);
+    cellH = Math.round(fs * 1.02);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    fctx.font = ctx.font;
+    fctx.textAlign = "center";
+    fctx.textBaseline = "middle";
+
+    cols = Math.ceil(W / cellW);
+    rows = Math.ceil(H / cellH);
+    N = cols * rows;
+    base = new Uint8Array(N);
+    life = new Float32Array(N);
+    state = new Uint8Array(N);
+    origin = new Int32Array(N);
+    infAt = new Float64Array(N);
+    burstAt = new Float64Array(N);
+    lyseAt = new Float64Array(N);
+    inLawn = new Uint8Array(N);
+    onText = new Uint8Array(N);
+    edgeA = new Float32Array(N);
+    noise = new Float32Array(N);
+    growAt = new Float32Array(N);
+    active.length = 0;
+    lysing.length = 0;
+    seeds = [];
+    plaques = 0;
+    plateStart = 0;
+    history = [];
+
+    // The lawn hugs the quote: a rounded shape around it with a soft, uneven edge.
+    const x0 = bleed, y0 = bleed, x1 = W - bleed, y1 = H - bleed;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    const rr = Math.min(64, (x1 - x0) / 4, (y1 - y0) / 3);
+    const hx = (x1 - x0) / 2 - rr, hy = (y1 - y0) / 2 - rr;
+    // The edge wobbles mostly outward, so the text always stays covered and the
+    // lawn never reaches the canvas border (which would leave a straight edge).
+    const inflate = bleed * 0.3;
+    plaqueR = clamp(Math.sqrt(((x1 - x0) * (y1 - y0) * 0.78) / (CONFIG.plaquesToClear * Math.PI)), 40, 120);
+    const top = LAWN.length - 1;
+    lawnCount = 0;
+    textCount = 0;
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) {
+        const i = r * cols + c;
+        const x = (c + 0.5) * cellW, y = (r + 0.5) * cellH;
+        noise[i] = hash(c, r);
+        const qx = Math.abs(x - cx) - hx, qy = Math.abs(y - cy) - hy;
+        const d = Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - rr;
+        const wob = (valueNoise(x / 70, y / 70, 3) * 0.65 + valueNoise(x / 18, y / 18, 4) * 0.19 - 0.2) * bleed;
+        const e = inflate + wob - d;
+        if (e <= 0) continue;
+        inLawn[i] = 1;
+        lawnCount++;
+        if (d <= 0) { onText[i] = 1; textCount++; }
+        edgeA[i] = d <= 0 ? 1 : clamp(e / 16, 0.18, 1);
+        const m1 = valueNoise(x / 90, y / 90, 1), m2 = valueNoise(x / 24, y / 24, 2);
+        const dens = (0.3 + 0.42 * m1 + 0.22 * m2 + (noise[i] - 0.5) * 0.16) * (0.5 + 0.5 * edgeA[i]);
+        base[i] = clamp(Math.round(dens * top), 1, top);
+        growAt[i] = (0.6 * valueNoise(x / 70, y / 70, 5) + 0.4 * noise[i]) * 950;
+        life[i] = revealed ? 0 : 1;
+        state[i] = revealed ? 2 : 0;
+      }
+    lawnCount = Math.max(1, lawnCount);
+    textCount = Math.max(1, textCount);
+    lysedCount = revealed ? lawnCount : 0;
+    textLysed = revealed ? textCount : 0;
+
+    if (revealed) ctx.clearRect(0, 0, W, H);
+    else if (!introduced) paintBlank();
+    else if (intro) { intro = null; redrawAll(); afterIntro(); }
+    else redrawAll();
+    plate.classList.add("is-ready");
+    renderReadout();
+    if (inView) beginIntro();
+  }
+
+  // Before the lawn grows in, the text area is covered with plain agar so the quote never flashes.
+  function paintBlank() {
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < N; i++) {
+      if (!inLawn[i]) continue;
+      ctx.globalAlpha = edgeA[i];
+      ctx.fillStyle = colors.agar;
+      ctx.fillRect((i % cols) * cellW, ((i / cols) | 0) * cellH, cellW, cellH);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function localPos(e) {
+    const r = cover.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  /* ---------- drawing ---------- */
+  function glyphFor(i) {
+    const L = life[i];
+    let k = base[i];
+    if (L < 1) k = clamp(Math.floor(k * L + (noise[i] - 0.5) * 2), 0, k);
+    return k;
+  }
+
+  function paintCell(i, x, y) {
+    if (!inLawn[i]) return;
+    const L = life[i];
+    if (L <= 0.002) return;
+    ctx.globalAlpha = L * edgeA[i];
+    ctx.fillStyle = colors.agar;
+    ctx.fillRect(x, y, cellW, cellH);
+    let ch, col = colors.gold, a;
+    if (state[i] === 1) {
+      const k = clamp((nowT - infAt[i]) / Math.max(1, burstAt[i] - infAt[i]), 0, 0.999);
+      ch = SWELL[(k * SWELL.length) | 0];
+      col = colors.hot;
+      a = 1;
+    } else {
+      const k = glyphFor(i);
+      if (!k) return;
+      ch = LAWN[k];
+      a = Math.min(1, L * 1.25) * (0.42 + 0.58 * (base[i] / (LAWN.length - 1))) * (0.55 + 0.45 * edgeA[i]);
+    }
+    ctx.globalAlpha = a;
+    ctx.fillStyle = col;
+    ctx.fillText(ch, x + cellW / 2, y + cellH / 2 + 1);
+  }
+
+  function repaint(i) {
+    const x = (i % cols) * cellW, y = ((i / cols) | 0) * cellH;
+    ctx.globalAlpha = 1;
+    ctx.clearRect(x, y, cellW, cellH);
+    paintCell(i, x, y);
+  }
+
+  function redrawAll() {
+    nowT = performance.now();
+    ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, H);
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c < cols; c++) paintCell(r * cols + c, c * cellW, r * cellH);
+    ctx.globalAlpha = 1;
+  }
+
+  /* ---------- opening: the lawn grows in, patch by patch ---------- */
+  function beginIntro() {
+    if (introduced || revealed || !N) return;
+    introduced = true;
+    startIntro();
+  }
+  function startIntro() {
+    if (reduceMotion.matches) { intro = null; redrawAll(); afterIntro(); return; }
+    intro = { start: performance.now(), end: 1250 };
+    drawIntro(0);
+    requestAnimationFrame(introTick);
+  }
+  function introTick(now) {
+    if (!intro) return;
+    const t = now - intro.start;
+    if (t >= intro.end) { endIntro(); return; }
+    drawIntro(t);
+    requestAnimationFrame(introTick);
+  }
+  function drawIntro(t) {
+    paintBlank();
+    for (let i = 0; i < N; i++) {
+      if (!inLawn[i]) continue;
+      const age = t - growAt[i];
+      if (age < 0) continue;
+      const k = clamp(age / 260, 0, 1);
+      const g = Math.max(1, Math.round(base[i] * k));
+      ctx.globalAlpha = k * (0.42 + 0.58 * (base[i] / (LAWN.length - 1))) * (0.55 + 0.45 * edgeA[i]);
+      ctx.fillStyle = colors.gold;
+      ctx.fillText(LAWN[g], (i % cols) * cellW + cellW / 2, ((i / cols) | 0) * cellH + cellH / 2 + 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function endIntro() {
+    if (!intro) return;
+    intro = null;
+    redrawAll();
+    afterIntro();
+  }
+  function afterIntro() { scheduleDemo(1300); }
+  function showNow() {
+    if (!introduced) { introduced = true; redrawAll(); afterIntro(); }
+    else if (intro) endIntro();
+  }
+
+  /* ---------- the biology ---------- */
+  function infect(j, s, now, delay) {
+    state[j] = 1;
+    origin[j] = s;
+    infAt[j] = now;
+    burstAt[j] = now + delay;
+    active.push(j);
+    newInf++;
+  }
+
+  function drop(px, py) {
+    if (!N || revealed || dissolving) return;
+    const c = Math.floor(px / cellW), r = Math.floor(py / cellH);
+    if (c < 0 || r < 0 || c >= cols || r >= rows) return;
+    const i = r * cols + c;
+    if (!inLawn[i]) return;   // a phage needs bacteria to land on, or no plaque forms
+    const now = performance.now();
+    const s = seeds.length;
+    seeds.push({ x: px, y: py, R: plaqueR * (0.75 + Math.random() * 0.5) });
+    plaques++;
+    if (!plateStart) { plateStart = now; startClock(); }
+    if (state[i] === 0) infect(i, s, now, CONFIG.latentMs * (1.5 + Math.random()));
+    lastActivity = now;
+    renderReadout();
+    queue();
+  }
+
+  function stepBiology(now) {
+    let bursts = 0;
+    for (let k = active.length - 1; k >= 0; k--) {
+      const i = active[k];
+      if (state[i] !== 1) { swapRemove(active, k); continue; }
+      if (burstAt[i] > now) { repaint(i); continue; }
+      swapRemove(active, k);
+      state[i] = 2;
+      lyseAt[i] = now;
+      lysing.push(i);
+      bursts++;
+      lysedCount++;
+      if (onText[i]) textLysed++;
+      const sd = seeds[origin[i]];
+      const c = i % cols, r = (i / cols) | 0;
+      for (let dr = -1; dr <= 1; dr++)
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const cc = c + dc, rr = r + dr;
+          if (cc < 0 || rr < 0 || cc >= cols || rr >= rows) continue;
+          const j = rr * cols + cc;
+          if (state[j] !== 0 || !inLawn[j]) continue;
+          const d = Math.hypot((cc + 0.5) * cellW - sd.x, (rr + 0.5) * cellH - sd.y);
+          const p = CONFIG.burstP * clamp((sd.R - d) / (sd.R * 0.35), 0, 1);
+          if (Math.random() < p) {
+            const stepPx = Math.hypot(dc * cellW, dr * cellH);
+            infect(j, origin[i], now, CONFIG.latentMs * (stepPx / cellW) * (0.7 + Math.random() * 0.6));
+          }
+        }
+      if (!reduceMotion.matches && Math.random() < 0.1) spawn(i);
+    }
+    for (let k = lysing.length - 1; k >= 0; k--) {
+      const i = lysing[k];
+      const t = (now - lyseAt[i]) / CONFIG.lyseMs;
+      life[i] = Math.max(0, 1 - t);
+      repaint(i);
+      if (t >= 1) swapRemove(lysing, k);
+    }
+    if (bursts) {
+      lastActivity = now;
+      sound.lyse(bursts, now, textLysed / textCount);
+    }
+  }
+
+  function spawn(i) {
+    if (particles.length >= CONFIG.maxParticles) return;
+    const a = Math.random() * Math.PI * 2, sp = 0.25 + Math.random() * 0.8;
+    particles.push({
+      x: ((i % cols) + 0.5) * cellW, y: (((i / cols) | 0) + 0.5) * cellH,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.25,
+      ch: DEBRIS[(Math.random() * DEBRIS.length) | 0], a: 0.85,
+    });
+  }
+
+  /* ---------- readout: what a plaque assay actually reports ----------
+     Plaques, not clicks: only a phage that lands on the lawn forms one, the way
+     only some phages plate (Ellis & Delbrück 1939). Percent cleared is the visible
+     lysis. The small line is plate time, at 20 plate-minutes per second of play. */
+  function plateTimeText() {
+    const mins = plateStart
+      ? Math.min(CONFIG.plateMaxHours * 60, ((performance.now() - plateStart) / 1000) * CONFIG.plateMinPerSec)
+      : 0;
+    return `plate time ${Math.floor(mins / 60)} h ${String(Math.floor(mins % 60)).padStart(2, "0")} min`;
+  }
+
+  function startClock() {
+    if (clockTimer) return;
+    clockTimer = setInterval(() => {
+      if (revealed || dissolving) { stopClock(); return; }
+      timeText.textContent = plateTimeText();
+    }, 1000);
+  }
+  function stopClock() { clearInterval(clockTimer); clockTimer = 0; }
+
+  function renderReadout() {
+    const pct = Math.round((lysedCount / lawnCount) * 100);
+    readText.textContent = `${plaques} plaque${plaques === 1 ? "" : "s"} · ${pct}% cleared`;
+    timeText.textContent = plateTimeText();
+    const hist = history.slice(-40);
+    while (hist.length < 40) hist.unshift(0);
+    const max = Math.max(4, ...hist);
+    spark.setAttribute("points", hist.map((v, k) => `${((k / 39) * 96).toFixed(1)},${(22 - (v / max) * 20).toFixed(1)}`).join(" "));
+  }
+
+  /* ---------- sound: soft water bubbles as cells burst (off by default) ---------- */
+  const sound = (() => {
+    let on = false, ac = null, out = null, last = 0;
+    function setup() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = new AC();
+      const comp = ac.createDynamicsCompressor();
+      comp.threshold.value = -24;
+      comp.ratio.value = 3;
+      out = ac.createGain();
+      out.gain.value = 0.9;
+      out.connect(comp).connect(ac.destination);
+    }
+    // One bubble: a soft tone that sweeps quickly upward, like a bubble surfacing.
+    // Bubble size sets the pitch, so each one is a little different.
+    function bubble(when, peak) {
+      const f0 = 260 + Math.random() * 520;
+      const len = 0.035 + Math.random() * 0.04;
+      const o = ac.createOscillator();
+      const g = ac.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(f0, when);
+      o.frequency.exponentialRampToValueAtTime(f0 * (2 + Math.random() * 0.6), when + len);
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(peak, when + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + len + 0.05);
+      o.connect(g).connect(out);
+      o.start(when);
+      o.stop(when + len + 0.1);
+    }
+    return {
+      toggle() {
+        on = !on;
+        if (on && !ac) setup();
+        if (ac && ac.state === "suspended") ac.resume();
+        if (on && ac) bubble(ac.currentTime + 0.03, 0.05);
+        return on;
+      },
+      lyse(bursts) {
+        const now = performance.now();
+        if (!on || !ac || now - last < 45) return;
+        last = now;
+        const t = ac.currentTime;
+        bubble(t, 0.06);
+        if (bursts > 6) bubble(t + 0.022, 0.06);
+      },
+      reveal() {
+        if (!on || !ac) return;
+        const t = ac.currentTime;
+        for (let k = 0; k < 9; k++) bubble(t + k * 0.06 + Math.random() * 0.03, 0.05);
+      },
+    };
+  })();
+  soundBtn.addEventListener("click", () => {
+    const on = sound.toggle();
+    soundBtn.setAttribute("aria-pressed", String(on));
+    soundBtn.textContent = on ? "sound on" : "sound off";
+  });
+
+  /* ---------- the demo phage ---------- */
+  function scheduleDemo(ms) {
+    if (interacted || demoDone || demoTimer || revealed || reduceMotion.matches) return;
+    demoTimer = setTimeout(runDemo, ms);
+  }
+  function runDemo() {
+    demoTimer = 0;
+    if (interacted || revealed || dissolving || intro || !inView) return;
+    demoDone = true;
+    const tx = bleed + (W - 2 * bleed) * 0.32, ty = bleed + (H - 2 * bleed) * 0.3;
+    const DUR = 700, start = performance.now();
+    const step = (now) => {
+      if (interacted || revealed || dissolving) { ghost = null; queue(); return; }
+      const k = Math.min(1, (now - start) / DUR);
+      ghost = { x: tx, y: ty, r: 5 + 30 * (1 - k * k) };
+      queue();
+      if (k < 1) requestAnimationFrame(step);
+      else { ghost = null; drop(tx, ty); }
+    };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- frame loop ---------- */
+  function queue() {
+    if (!frameQueued) { frameQueued = true; requestAnimationFrame(frame); }
+  }
+  function frame(t) {
+    frameQueued = false;
+    nowT = t;
+    const dt = lastT ? Math.min(3, (t - lastT) / 16.67) : 1;
+    lastT = t;
+
+    if (!intro && !dissolving && !revealed && (active.length || lysing.length)) {
+      stepBiology(t);
+      checkReveal();
+    }
+    if (t - lastBucket >= CONFIG.bucketMs) {
+      if (t - lastActivity < 2500) {
+        history.push(newInf);
+        if (history.length > 80) history.shift();
+        renderReadout();
+      }
+      newInf = 0;
+      lastBucket = t;
+    }
+
+    fctx.clearRect(0, 0, W, H);
+    for (let k = particles.length - 1; k >= 0; k--) {
+      const p = particles[k];
+      p.vy += 0.025 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.a -= 0.016 * dt;
+      if (p.a <= 0) { swapRemove(particles, k); continue; }
+      fctx.globalAlpha = p.a;
+      fctx.fillStyle = colors.hot;
+      fctx.fillText(p.ch, p.x, p.y);
+    }
+    fctx.globalAlpha = 1;
+
+    if (!revealed && !dissolving) {
+      const at = ghost || (pointer && finePointer ? pointer : null);
+      if (at) {
+        const r = ghost ? ghost.r : drawing ? 6 : 8;
+        fctx.strokeStyle = colors.hot;
+        fctx.globalAlpha = ghost ? 0.85 : 0.7;
+        fctx.lineWidth = 1;
+        fctx.setLineDash(ghost ? [2, 4] : []);
+        fctx.beginPath();
+        fctx.arc(at.x, at.y, r, 0, Math.PI * 2);
+        fctx.stroke();
+        fctx.setLineDash([]);
+        fctx.beginPath();
+        fctx.arc(at.x, at.y, 1.2, 0, Math.PI * 2);
+        fctx.fillStyle = colors.hot;
+        fctx.fill();
+        fctx.globalAlpha = 1;
+      }
+    }
+
+    const busy = active.length || lysing.length || particles.length || t - lastActivity < 2500;
+    if (busy) queue();
+    else lastT = 0;
+  }
+
+  /* ---------- reveal ---------- */
+  function checkReveal() {
+    if (revealed || dissolving) return;
+    if (textLysed / textCount >= CONFIG.revealWhenCleared) dissolve(W / 2, H / 2);
+  }
+  function dissolve(ox, oy) {
+    if (revealed || dissolving) return;
+    dissolving = true;
+    introduced = true;
+    intro = null;
+    ghost = null;
+    drawing = false;
+    clearTimeout(demoTimer);
+    demoTimer = 0;
+    cancelHold();
+    active.length = 0;
+    lysing.length = 0;
+    for (let i = 0; i < N; i++) if (state[i] === 1) state[i] = 0;
+    sound.reveal();
+    if (reduceMotion.matches) { finishReveal(); return; }
+    const from = life.slice();
+    const delay = new Float32Array(N);
+    const maxD = Math.hypot(Math.max(ox, W - ox), Math.max(oy, H - oy));
+    for (let i = 0; i < N; i++) {
+      const x = ((i % cols) + 0.5) * cellW, y = (((i / cols) | 0) + 0.5) * cellH;
+      delay[i] = (Math.hypot(x - ox, y - oy) / maxD) * 760 + noise[i] * 260;
+    }
+    const DUR = 300, start = performance.now();
+    const tick = (now) => {
+      const t = now - start;
+      let done = true;
+      for (let i = 0; i < N; i++) {
+        if (!inLawn[i]) continue;
+        const k = (t - delay[i]) / DUR;
+        if (k < 1) done = false;
+        life[i] = from[i] * (1 - clamp(k, 0, 1));
+        if (k > 0.3 && k < 0.42 && from[i] > 0.5 && Math.random() < 0.008) spawn(i);
+      }
+      redrawAll();
+      queue();
+      if (done) finishReveal();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  function finishReveal() {
+    dissolving = false;
+    revealed = true;
+    life.fill(0);
+    lysedCount = lawnCount;
+    ctx.clearRect(0, 0, W, H);
+    pointer = null;
+    queue();
+    cover.classList.add("is-gone");
+    plate.classList.remove("is-covered");
+    page.classList.add("is-revealed");
+    const sel = window.getSelection && window.getSelection();
+    if (sel) sel.removeAllRanges();
+    fig.inert = false;
+    stopClock();
+    btn.textContent = "Start Over";
+    live.textContent = `Quote revealed: ${q.who}`;
+  }
+  function coverAgain() {
+    revealed = false;
+    particles.length = 0;
+    seeds = [];
+    plaques = 0;
+    plateStart = 0;
+    stopClock();
+    history = [];
+    for (let i = 0; i < N; i++) {
+      life[i] = inLawn[i] ? 1 : 0;
+      state[i] = inLawn[i] ? 0 : 2;
+    }
+    lysedCount = 0;
+    textLysed = 0;
+    fig.inert = true;
+    plate.classList.add("is-covered");
+    page.classList.remove("is-revealed");
+    cover.classList.remove("is-gone");
+    btn.textContent = "Reveal";
+    live.textContent = "Quote covered";
+    renderReadout();
+    startIntro();
+  }
+
+  /* ---------- input ---------- */
+  function begin() {
+    interacted = true;
+    clearTimeout(demoTimer);
+    demoTimer = 0;
+    ghost = null;
+    showNow();
+  }
+  function streakTo(p) {
+    const d = Math.hypot(p.x - lastDrop.x, p.y - lastDrop.y);
+    const n = Math.floor(d / CONFIG.streakSpacing);
+    for (let s = 1; s <= n; s++) {
+      const qd = {
+        x: lastDrop.x + ((p.x - lastDrop.x) * s * CONFIG.streakSpacing) / d,
+        y: lastDrop.y + ((p.y - lastDrop.y) * s * CONFIG.streakSpacing) / d,
+      };
+      drop(qd.x, qd.y);
+      if (s === n) lastDrop = qd;
+    }
+  }
+  function cancelHold() { clearTimeout(holdTimer); holdTimer = 0; }
+
+  cover.addEventListener("pointerdown", (e) => {
+    if (revealed || dissolving) return;
+    finePointer = e.pointerType !== "touch";
+    const p = localPos(e);
+    if (finePointer) {
+      try { cover.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
+      begin();
+      drawing = true;
+      pointer = p;
+      lastDrop = p;
+      drop(p.x, p.y);
+      return;
+    }
+    // Touch: a tap adds one phage; a swipe scrolls; hold, then drag, streaks.
+    touchStart = { x: p.x, y: p.y, id: e.pointerId, moved: false };
+    cancelHold();
+    holdTimer = setTimeout(() => {
+      holdTimer = 0;
+      if (!touchStart || touchStart.moved || revealed || dissolving) return;
+      try { cover.setPointerCapture(touchStart.id); } catch (err) { /* pointer already gone */ }
+      if (navigator.vibrate) navigator.vibrate(8);
+      begin();
+      drawing = true;
+      lastDrop = { x: touchStart.x, y: touchStart.y };
+      drop(touchStart.x, touchStart.y);
+    }, CONFIG.holdMs);
+  });
+  cover.addEventListener("pointermove", (e) => {
+    if (revealed || dissolving) return;
+    const p = localPos(e);
+    if (touchStart && !drawing) {
+      if (Math.hypot(p.x - touchStart.x, p.y - touchStart.y) > 10) { touchStart.moved = true; cancelHold(); }
+      return;
+    }
+    if (finePointer) pointer = p;
+    if (drawing) streakTo(p);
+    queue();
+  });
+  cover.addEventListener("pointerup", () => {
+    if (touchStart && !drawing && !touchStart.moved && !revealed && !dissolving) {
+      begin();
+      drop(touchStart.x, touchStart.y);
+    }
+    cancelHold();
+    touchStart = null;
+    drawing = false;
+    queue();
+  });
+  cover.addEventListener("pointercancel", () => { cancelHold(); touchStart = null; drawing = false; queue(); });
+  cover.addEventListener("pointerleave", () => { if (!drawing) { pointer = null; queue(); } });
+  cover.addEventListener("touchmove", (e) => { if (drawing && e.cancelable) e.preventDefault(); }, { passive: false });
+  cover.addEventListener("contextmenu", (e) => { if (!revealed) e.preventDefault(); });
+
+  btn.addEventListener("click", () => {
+    if (dissolving) return;
+    if (revealed) { coverAgain(); return; }
+    dissolve(W / 2, H / 2);
+  });
+
+  /* ---------- watchers ---------- */
+  let resizeTimer = 0;
+  new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(build, 140); }).observe(cover);
+  new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      inView = en.isIntersecting;
+      if (!inView) continue;
+      if (!introduced) beginIntro();
+      else if (!intro && !revealed) scheduleDemo(900);
+    }
+  }, { threshold: 0.2 }).observe(plate);
+
+  const fontsReady = document.fonts && document.fonts.load
+    ? Promise.race([Promise.all([document.fonts.load('16px "Crimson Pro"'), document.fonts.ready]), new Promise((r) => setTimeout(r, 1500))])
+    : Promise.resolve();
+  fontsReady.then(build, build);
+})();
+</script>
+</body>
+</html>
